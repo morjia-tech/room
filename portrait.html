@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>モルジアの顔ドット | MORJIA</title>
+  <link rel="stylesheet" href="portrait.css">
+</head>
+<body>
+  <main class="portrait-page">
+    <header><p class="eyebrow">MORJIA / PORTRAIT</p><h1>モルジアの 顔ドット</h1><p>まずは、いつもの顔から。</p></header>
+    <div class="portrait-samples">
+      <section><h2>大きく みる</h2><div class="pixel-mat"><canvas id="face-large" width="320" height="320" aria-label="モルジアの顔ドットの8倍表示"></canvas></div></section>
+      <section class="frame-sample"><h2>ステージの 枠にいれると</h2><canvas id="face-frame" width="128" height="104" aria-label="ステージの金属枠に入れたモルジアの顔"></canvas><div class="actual-size"><img src="assets/morjia-face.png" width="40" height="40" alt="元の大きさの顔ドット"><p>もとの大きさ<br><small>40 × 40</small></p></div></section>
+    </div>
+    <footer><a class="primary" href="portrait-directions.html?v=1">8方向の顔を みる</a><a href="./?test=stages&v=eight-directions-1">ステージ選択で みる</a><a href="assets/morjia-face.png" download="morjia-face.png">顔の透過PNGを 保存</a><a href="./">へやに もどる</a></footer>
+  </main>
+  <script src="morjia-portrait.js"></script><script src="adventure-art.js"></script><script>
+    const large=document.querySelector('#face-large').getContext('2d');window.MorjiaPortrait.draw(large,0,0,8);
+    const frame=document.querySelector('#face-frame').getContext('2d');frame.imageSmoothingEnabled=false;
+    window.MorjiaAdventureArt.rect(frame,'#1a4fbc',0,0,128,104);
+    for(let y=8;y<104;y+=24){window.MorjiaAdventureArt.rect(frame,'#123985',0,y,128,10);window.MorjiaAdventureArt.rect(frame,'#75a8ed',0,y,128,2);}
+    window.MorjiaAdventureArt.frame(frame,26,15,true);window.MorjiaPortrait.draw(frame,44,23);
+    document.fonts.ready.then(()=>window.MorjiaAdventureArt.text(frame,'MORJIA',64,92,'#fff1a6',10,'center'));
+  </script>
+</body>
+</html>

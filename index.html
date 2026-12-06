@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#302a2d">
+  <meta name="description" content="モルジア猫が歩く、小さなドット絵の部屋。ゲーム機や本棚を調べてみて。">
+  <title>モルジアのへや | MORJIA</title>
+  <link rel="preload" href="assets/fonts/PixelGameFontJP-Futogo.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="room.css">
+  <link rel="stylesheet" href="adventures.css">
+  <link rel="stylesheet" href="console-menu.css">
+  <link rel="stylesheet" href="portal-transition.css?v=20261206">
+</head>
+<body>
+  <main class="room-app">
+    <h1 id="room-title" class="visually-hidden">モルジアのへや</h1>
+    <div class="screen-wrap" id="screen-wrap">
+      <canvas id="room" width="320" height="256" tabindex="0" aria-label="モルジア猫が歩く部屋。床をクリックで移動、家具をクリックで調べます。矢印キーでも移動できます。"></canvas>
+      <div id="loading" role="status" aria-label="読み込み中">…</div>
+      <section id="room-dialogue" class="message-box" aria-label="部屋のメッセージ" hidden>
+        <div class="message-content"><p class="speaker">MORJIA</p><div class="dialogue-body"><img id="reading-image" alt="" hidden><p id="message" aria-hidden="true"></p><p id="message-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></p><div id="reading-choices" hidden></div><span id="message-next" aria-hidden="true" hidden>▼</span></div></div>
+        <button id="close-message" type="button" aria-label="会話を閉じる">×</button>
+      </section>
+    </div>
+    <nav class="game-controls" aria-label="ゲーム操作">
+      <div class="utility-controls">
+        <button id="sound-toggle" type="button" aria-pressed="true" aria-label="音をオフにする（BGM・足音）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 8v8m4-11v14"/><path class="sound-muted" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button id="fullscreen-button" type="button" aria-label="部屋を全画面で表示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+      </div>
+    </nav>
+  </main>
+  <dialog id="sound-prompt" aria-labelledby="sound-prompt-title">
+    <h2 id="sound-prompt-title">この部屋では音楽が流れてるよ</h2>
+    <div class="sound-prompt-actions">
+      <button id="sound-start-on" type="button" aria-label="いいよ（音あり）">いいよ</button>
+      <button id="sound-start-off" type="button" aria-label="なしで（音なし）" autofocus>なしで</button>
+    </div>
+  </dialog>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-heading"><span id="panel-label">モルジアのへや</span><button id="close-panel" aria-label="部屋に戻る">もどる ×</button></div>
+    <div id="panel-content"></div>
+  </dialog>
+  <script src="runtime-config.js"></script>
+  <script src="content-defaults.js"></script>
+  <script src="room-content.js"></script>
+  <script src="console-menu.js"></script>
+  <script src="room-links.js"></script>
+  <script src="tv-screens.js"></script><script src="room-ambience.js"></script><script src="furniture-shadows.js"></script><script src="furniture.js"></script><script src="room-npcs.js"></script><script src="floors.js"></script>
+  <script src="adventure-data.js"></script>
+  <script src="morjia-portrait.js"></script>
+  <script src="adventure-art.js"></script>
+  <script src="room-screen.js"></script>
+  <script src="adventures.js"></script>
+  <script src="cat-sprites.js"></script>
+  <script src="cat-motions.js"></script>
+  <script src="room-collision.js"></script>
+  <script src="travel-portal.js"></script>
+  <script src="field-data.js?v=portal-wave-20261206"></script>
+  <script src="portal-warp.js?v=20261206-patterns"></script>
+  <script src="portal-transition.js?v=20261206-patterns"></script>
+  <script src="field.js"></script>
+  <script src="room-entry.js"></script>
+  <script src="room-text.js"></script>
+  <script src="room-sound.js"></script>
+  <script src="room.js"></script>
+</body>
+</html>
