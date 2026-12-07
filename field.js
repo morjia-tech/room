@@ -6,15 +6,48 @@
   const held=new Set(),background=document.createElement('canvas');background.width=background.height=size;
   const brush=background.getContext('2d',{willReadFrequently:true});brush.imageSmoothingEnabled=false;
   let bridge=null,loading=null,prepared=false,failed=false,requesting=false,active=false,view='room',fade=null,travel=null;
-  let blocked=null,valid=null,portalArt=null,portalBounds=null,route=[],pending=null,portalLatch=false;
+  let blocked=null,valid=null,portalArt=null,portalBounds=null,waterFrames=[],route=[],pending=null,portalLatch=false;
   const player={x:config.spawn[0],y:config.spawn[1],direction:0,moving:false};
   let trail=[],trailLength=0;
   const inside=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
   function loadImage(url){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error(url));image.src=url;});}
   function inPolygon(x,y,points){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
+  function prepareWater(pixels,blue){
+    // 元の波模様だけを1〜2ドットずつ動かす。岸・橋の縁は元画像のまま。
+    const water=new Uint8Array(size*size),interior=[];
+    const bridgeEdge=[config.bridge[0]-3,config.bridge[1]-16,config.bridge[2]+3,config.bridge[3]+3];
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      if(inside(x,y,bridgeEdge))continue;
+      const i=y*size+x,p=i*4,r=pixels[p],g=pixels[p+1],b=pixels[p+2];
+      if(blue[i]){water[i]=1;continue;}
+      if(r<155||g<175||b<195||b<r-6||b<g-6)continue;
+      let nearby=0;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+        const px=x+dx,py=y+dy;if(px>=0&&py>=0&&px<size&&py<size)nearby+=blue[py*size+px];
+      }
+      if(nearby>=5)water[i]=1;
+    }
+    for(let y=2;y<size-2;y++)for(let x=2;x<size-2;x++){
+      let safe=true;
+      for(let dy=-2;dy<=2&&safe;dy++)for(let dx=-2;dx<=2;dx++)if(!water[(y+dy)*size+x+dx]){safe=false;break;}
+      if(safe)interior.push(y*size+x);
+    }
+    waterFrames=[background];
+    for(let frame=1;frame<8;frame++){
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+      const context=canvas.getContext('2d'),image=context.createImageData(size,size);image.data.set(pixels);
+      const phase=Math.sin(frame*Math.PI/4);
+      for(const i of interior){
+        const y=Math.floor(i/size),shift=Math.round(phase*(1.3+.6*Math.sin(y*.16))),from=(i+shift)*4,to=i*4;
+        image.data[to]=pixels[from];image.data[to+1]=pixels[from+1];image.data[to+2]=pixels[from+2];
+      }
+      context.putImageData(image,0,0);waterFrames.push(canvas);
+    }
+  }
   function prepareNavigation(){
     const pixels=brush.getImageData(0,0,size,size).data,blue=new Uint8Array(size*size);blocked=new Uint8Array(size*size);
     for(let i=0;i<blue.length;i++){const r=pixels[i*4],g=pixels[i*4+1],b=pixels[i*4+2];blue[i]=b>150&&b>r+45&&b>g+35?1:0;}
+    prepareWater(pixels,blue);
     // 白い波のすき間も水面として扱う。橋の床だけは後で明示的に開ける。
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
       let water=0,count=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const px=x+dx,py=y+dy;if(px>=0&&py>=0&&px<size&&py<size){water+=blue[py*size+px];count++;}}
@@ -126,7 +159,8 @@
   function draw(context,now){
     if(view==='room')bridge.drawRoom(now);
     else{
-      context.imageSmoothingEnabled=false;context.drawImage(background,0,0);const b=portalBounds,w=config.portal.width,h=Math.round(w*b[3]/b[2]),[x,y]=config.portal.center;
+      const waterFrame=motion.matches?0:Math.floor(now/200)%waterFrames.length;
+      context.imageSmoothingEnabled=false;context.drawImage(waterFrames[waterFrame]||background,0,0);const b=portalBounds,w=config.portal.width,h=Math.round(w*b[3]/b[2]),[x,y]=config.portal.center;
       context.drawImage(portalArt.frame(motion.matches?0:now),...b,Math.round(x-w/2),Math.round(y-h/2),w,h);
       context.fillStyle='rgba(49,82,23,.25)';context.fillRect(Math.round(player.x)-7,Math.round(player.y)-2,14,2);
       bridge.drawCat(context,Math.round(player.x),Math.round(player.y),player.direction,player.moving?Math.floor(now/135)%4:0,config.catWidth);
