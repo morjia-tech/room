@@ -102,7 +102,7 @@
     if(travel){
       if(!travel.committed&&now-travel.started>=window.MorjiaPortalTransition.duration){
         travel.committed=true;
-        try{returnFlag(true);location.assign(travel.url);}
+        try{returnFlag(true);window.MorjiaPortalTransition.rememberArrival?.(travel.url);location.assign(travel.url);}
         catch{travel=null;window.MorjiaPortalTransition.cancel();returnFlag(false);bridge.say('いきさきを　ひらけなかった。');}
       }return;
     }

@@ -1,4 +1,4 @@
-/* 旅の扉専用。景色をねじる → 黒 → 元サイトのロゴ → 移動。 */
+/* 旅の扉専用。景色をゆらす → 黒 → ロゴ → 同じロゴを月夜の入口へ引き継ぐ。 */
 (() => {
   'use strict';
   const config=window.MORJIA_FIELD?.portal?.transition||{};
@@ -12,18 +12,18 @@
   const fallback=document.createElement('span');fallback.className='portal-logo-fallback';fallback.textContent='MORJIA';fallback.hidden=true;
   layer.append(logo,fallback);document.body.append(layer);
   const logoBrush=logo.getContext('2d');
-  const logoImage=new Image();let logoReady=false;
+  const logoImage=new Image();let logoReady=false,logoSnapshot='';
   logoImage.onload=()=>{
     // バナー画像はそのまま保管し、中央の猫とロゴだけを画面上で表示する。
     const left=Math.round(logoImage.width*.38),width=Math.round(logoImage.width*.23);
-    logo.width=width;logo.height=logoImage.height;
-    logoBrush.drawImage(logoImage,left,0,width,logoImage.height,0,0,width,logo.height);
-    const pixels=logoBrush.getImageData(0,0,width,logo.height),p=pixels.data;
+    logo.width=588;logo.height=510;
+    logoBrush.drawImage(logoImage,left,0,width,logoImage.height,0,0,logo.width,logo.height);
+    const pixels=logoBrush.getImageData(0,0,logo.width,logo.height),p=pixels.data;
     for(let i=0;i<p.length;i+=4){
-      const ink=clamp((165-(p[i]*.2126+p[i+1]*.7152+p[i+2]*.0722))/100);
-      p[i+3]=Math.round(p[i+3]*ink);p[i]=246;p[i+1]=236;p[i+2]=211;
+      const ink=clamp((170-(p[i]*.2126+p[i+1]*.7152+p[i+2]*.0722))/90);
+      p[i+3]*=ink;p[i]=244;p[i+1]=234;p[i+2]=212;
     }
-    logoBrush.putImageData(pixels,0,0);logoReady=true;
+    logoBrush.putImageData(pixels,0,0);logoSnapshot=logo.toDataURL('image/png');logoReady=true;
   };
   logoImage.onerror=()=>{logoReady=false;};
   logoImage.src=config.logoImage||'assets/portal/morjia-logo-source.png';
@@ -48,13 +48,22 @@
     layer.style.backgroundColor=`rgba(0,0,0,${black})`;
     const sinceLogo=elapsed-t.warp-t.black;
     let opacity=0,scale=1;
-    if(sinceLogo>=0&&sinceLogo<t.logo){
-      phase='logo';const enter=clamp(sinceLogo/180);
-      opacity=smooth(sinceLogo/(motion.matches?80:100))*(1-smooth((sinceLogo-t.logo+120)/120));
+    if(sinceLogo>=0){
+      phase=sinceLogo<t.logo?'logo':'depart';const enter=clamp(sinceLogo/180);
+      opacity=smooth(sinceLogo/(motion.matches?80:100));
       if(!motion.matches){const u=enter-1;scale=.55+.45*(1+3.2*u*u*u+2.2*u*u);}
-    }else if(sinceLogo>=t.logo)phase='depart';
+    }
     logo.hidden=!logoReady;fallback.hidden=logoReady;
     const mark=logoReady?logo:fallback;mark.style.opacity=String(opacity);mark.style.transform=`scale(${scale})`;
   }
-  window.MorjiaPortalTransition={start,cancel,draw,get duration(){const t=timing||durations();return t.warp+t.black+t.logo+t.tail;},get phase(){return phase;}};
+  function rememberArrival(href){
+    if(!logoReady||motion.matches)return false;
+    try{
+      const destination=new URL(href,location.href);if(destination.origin!==location.origin)return false;
+      const rect=logo.getBoundingClientRect();if(!rect.width||!rect.height)return false;
+      sessionStorage.setItem('morjia.portal-arrival.v1',JSON.stringify({version:1,time:Date.now(),destination:destination.origin+destination.pathname,logo:logoSnapshot,
+        rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},viewport:{width:innerWidth,height:innerHeight}}));return true;
+    }catch{return false;}
+  }
+  window.MorjiaPortalTransition={start,cancel,draw,rememberArrival,get duration(){const t=timing||durations();return t.warp+t.black+t.logo+t.tail;},get phase(){return phase;}};
 })();
