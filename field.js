@@ -2,10 +2,12 @@
 (() => {
   const config=window.MORJIA_FIELD;if(!config?.enabled)return;
   const size=config.size,step=2,cols=size/step,motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const returnOnStart=returnFlag(),startOutside=new URLSearchParams(location.search).get('field')==='1'||returnOnStart;
+  const entering=()=>window.MorjiaRoomSound?.awaitingChoice||window.MorjiaRoomEntry?.active;
   const directions={ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],s:[0,1],a:[-1,0],d:[1,0],w:[0,-1]};
   const held=new Set(),background=document.createElement('canvas');background.width=background.height=size;
   const brush=background.getContext('2d',{willReadFrequently:true});brush.imageSmoothingEnabled=false;
-  let bridge=null,loading=null,prepared=false,failed=false,requesting=false,active=false,view='room',fade=null,travel=null;
+  let bridge=null,loading=null,prepared=false,failed=false,requesting=false,active=false,view='room',fade=null,travel=null,initialPending=startOutside;
   let blocked=null,valid=null,portalArt=null,portalBounds=null,waterFrames=[],route=[],pending=null,portalLatch=false;
   const player={x:config.spawn[0],y:config.spawn[1],direction:0,moving:false};
   let trail=[],trailLength=0;
@@ -109,7 +111,7 @@
   }
   function close(){if(active&&view==='field'&&!fade&&!travel)begin(false);}
   function goTo(point,object=null){
-    if(!active||view!=='field'||fade||travel)return false;
+    if(!active||view!=='field'||fade||travel||entering())return false;
     const found=findPath(player,point);if(!found)return false;
     held.clear();bridge.closeDialogue();trail=[];trailLength=0;route=found;pending=object;
     if(!route.length&&object)interact(object);return true;
@@ -144,6 +146,7 @@
       if(elapsed>=duration){if(!fade.outward)active=false;fade=null;}return;
     }
     if(view!=='field'||document.hidden)return;
+    if(entering()){player.moving=false;window.MorjiaRoomSound?.rest();return;}
     if(!bridge.dialogueHidden()){player.moving=false;window.MorjiaRoomSound?.rest();return;}
     const before={x:player.x,y:player.y},direction=held.size?directions[[...held].at(-1)]:null;
     if(direction){route=[];pending=null;const [dx,dy]=direction;player.direction=dx<0?1:dx>0?2:dy<0?3:0;
@@ -171,7 +174,7 @@
   function connect(value){
     bridge=value;const canvas=value.canvas;
     canvas.addEventListener('pointerdown',event=>{
-      if(!active)return;event.stopImmediatePropagation();event.preventDefault();if(fade||travel||event.button>0)return;
+      if(!active)return;event.stopImmediatePropagation();event.preventDefault();if(fade||travel||entering()||event.button>0)return;
       if(!bridge.dialogueHidden()){bridge.advanceDialogue();return;}
       const b=canvas.getBoundingClientRect(),point={x:(event.clientX-b.left)/b.width*size,y:(event.clientY-b.top)/b.height*size};canvas.focus({preventScroll:true});
       if(inside(point.x,point.y,config.home.rect))goTo({x:config.home.door[0],y:config.home.door[1]},'home');
@@ -180,7 +183,7 @@
     },true);
     canvas.addEventListener('pointermove',()=>{if(active)canvas.style.cursor='pointer';});
     window.addEventListener('keydown',event=>{
-      if(!active)return;if(event.target.closest('button,a,input,textarea,select'))return;
+      if(!active||entering())return;if(event.target.closest('button,a,input,textarea,select'))return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(!directions[key]&&!['Enter',' ','Escape'].includes(key))return;
       event.preventDefault();event.stopImmediatePropagation();if(fade)return;
@@ -191,11 +194,16 @@
     },true);
     window.addEventListener('keyup',event=>held.delete(event.key.length===1?event.key.toLowerCase():event.key));
     window.addEventListener('blur',()=>{if(active)stop();});document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)stop();});
-    load().catch(()=>{});
-    const returning=returnFlag();if(returning)returnFlag(false);
-    if(new URLSearchParams(location.search).get('field')==='1'||returning){
-      const preview=()=>{if(window.MorjiaRoomSound?.awaitingChoice||window.MorjiaRoomEntry?.active)requestAnimationFrame(preview);else open(returning);};requestAnimationFrame(preview);
-    }
+    if(returnOnStart)returnFlag(false);
+    if(startOutside){
+      // 最初から外を指定している場合は、入室の暗幕の下で目的地を準備する。
+      load().then(()=>{
+        begin(true,returnOnStart);fade=null;view='field';bridge.setView(true);
+        draw(canvas.getContext('2d'),performance.now());
+      }).catch(()=>{bridge.say('そとを　よみこめなかった。\nもういちど　ためしてね。');}).finally(()=>{
+        initialPending=false;document.dispatchEvent(new Event('morjia-initial-scene-ready'));
+      });
+    }else load().catch(()=>{});
   }
   // 通常サイトから「戻る」で復元されたとき、黒い画面や即再転送を残さない。
   window.addEventListener('pageshow',()=>{
@@ -203,7 +211,7 @@
     returnFlag(false);travel=null;window.MorjiaPortalTransition.cancel();fade=null;stop();active=true;view='field';placeBelowPortal();bridge.setView(true);draw(bridge.canvas.getContext('2d'),performance.now());
   });
   window.MorjiaField={enabled:true,connect,load,open,close,update,draw,goTo,
-    get active(){return active;},get ready(){return prepared;},get failed(){return failed;},
+    get active(){return active;},get ready(){return prepared;},get failed(){return failed;},get initializing(){return initialPending;},
     get state(){return {active,view,position:{x:player.x,y:player.y},moving:player.moving,transitioning:!!fade||!!travel,travelling:!!travel,travelPhase:window.MorjiaPortalTransition.phase,route:route.map(p=>({...p}))};},
     get navigation(){return {canStand,findPath,background};}
   };
