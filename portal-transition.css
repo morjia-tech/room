@@ -1,6 +1,3 @@
 #portal-transition{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;touch-action:none;background:transparent;pointer-events:auto}
 #portal-transition[hidden]{display:none}
 #portal-transition.is-contained{position:absolute;z-index:2}
-.portal-arrival-logo{display:block;width:clamp(160px,28vw,260px);max-width:58vw;height:auto;opacity:0;transform-origin:center;will-change:transform,opacity}
-.portal-logo-fallback{font-family:sans-serif;letter-spacing:.2em;font-size:clamp(28px,5vw,46px);color:#f6ecd3;opacity:0;transform-origin:center}
-.portal-arrival-logo[hidden],.portal-logo-fallback[hidden]{display:none}

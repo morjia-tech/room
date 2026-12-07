@@ -5,7 +5,7 @@ window.MORJIA_FIELD={
   home:{rect:[189,186,245,226],door:[210,230],trigger:[205,227,215,232]},
   bridge:[108,78,137,87],
   portal:{center:[60,76],width:24,approach:[60,79],url:'https://morjia-tech.github.io/top/',
-    transition:{effect:'wave',warp:1600,black:250,logo:1450,tail:200,logoImage:'assets/portal/morjia-logo-source.png'},
+    transition:{effect:'wave',warp:1600,black:250},
     message:'たびの　とびらだ。\n\nこのさきは　じゅんびちゅう。'},
   // 森は見本と同じタイルのまとまり単位で通行を止める。
   forests:[
