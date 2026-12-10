@@ -14,7 +14,7 @@
     let selected=Math.max(0,games.findIndex(game=>game.id===selectedId));
     host.innerHTML='<section class="console-home" aria-labelledby="panel-title"><h2 id="panel-title" class="console-sr">ゲームメニュー</h2><div class="console-screen"><canvas width="384" height="166" aria-hidden="true"></canvas><div class="console-tiles" role="group" aria-label="ゲームを選ぶ"></div></div><div class="console-pages" role="group" aria-label="ゲーム一覧のページ"></div><p class="console-sr console-status" aria-live="polite"></p></section>';
     const screen=host.querySelector('.console-screen'),canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),tiles=host.querySelector('.console-tiles'),pages=host.querySelector('.console-pages'),status=host.querySelector('.console-status');
-    screen.tabIndex=-1;if(!games.length)status.textContent='登録されているゲームはありません。';
+    screen.tabIndex=-1;screen.style.outline='none';if(!games.length)status.textContent='登録されているゲームはありません。';
     ctx.imageSmoothingEnabled=false;
     const ink='#3b4142',paper='#f0f0e9',accent='#24adbb';
     const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);};
