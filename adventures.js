@@ -25,13 +25,14 @@
     button.addEventListener('click',()=>{if(!busy){select(i);activate();}});
   });
   function caption(title,text){$('#adventure-selection').textContent=showText?title:'';$('#adventure-description').textContent=showText?text:'';}
-  function select(i){selected=i;const stage=config.stages[i];caption(stage.title,stage.description);hotspots.querySelectorAll('button').forEach((b,n)=>{b.tabIndex=n===i?0:-1;b.setAttribute('aria-pressed',String(n===i));});}
+  function select(i){selected=i;const stage=config.stages[i];caption(stage?.title||'',stage?.description||'');hotspots.querySelectorAll('button').forEach((b,n)=>{b.tabIndex=n===i?0:-1;b.setAttribute('aria-pressed',String(n===i));});}
+  function focusSelection(){(hotspots.querySelector(`[data-stage="${selected}"]`)||canvas).focus({preventScroll:true});}
   function layout(next){
     mode=next;panel.dataset.mode=next==='world'?'world':'stages';canvas.width=384;canvas.height=next==='world'?304:288;ctx.imageSmoothingEnabled=false;
     hotspots.hidden=next!=='stages';$('.world-party').hidden=next!=='world';$('.world-controls').hidden=next!=='world';$('#stage-back').hidden=next!=='detail';
     if(showText){$('#adventure-kicker').textContent=next==='world'?'MORJIA LITTLE WORLD':'MORJIA COMPUTER';$('#adventure-title').textContent=next==='world'?(journey?.zone==='cave'?'こもれびの どうくつ':'こもれびの みずべ'):next==='detail'?config.stages[selected].title:'ステージを えらぼう';}
     $('.adventure-actions').hidden=next==='stages';
-    canvas.setAttribute('aria-label',next==='world'?'猫となかまたちが歩く探索マップ。クリックか矢印キーで移動、Enterで調べます。':next==='detail'?config.stages[selected].title:'9つの入口から選ぶステージ選択画面');
+    canvas.setAttribute('aria-label',next==='world'?'猫となかまたちが歩く探索マップ。クリックか矢印キーで移動、Enterで調べます。':next==='detail'?config.stages[selected].title:config.stages.length?'9つの入口から選ぶステージ選択画面':'パソコンの選択画面。登録項目はありません。');
   }
   function fade(action){
     if(busy)return;busy=true;held.clear();veil.classList.add('on');const current=epoch;
@@ -41,9 +42,10 @@
   panel.addEventListener('close',()=>{epoch++;busy=false;held.clear();veil.classList.remove('on');document.body.style.overflow=previousOverflow;bridge?.resume();});
   panel.addEventListener('cancel',event=>{event.preventDefault();if(mode==='detail')showStages();else close();});
   $('#adventure-return').addEventListener('click',close);$('#stage-back').addEventListener('click',showStages);
-  function showStages(){fade(()=>{layout('stages');select(selected);hotspots.querySelector(`[data-stage="${selected}"]`).focus({preventScroll:true});});}
+  function showStages(){fade(()=>{layout('stages');select(selected);focusSelection();});}
   function activate(){
     const stage=config.stages[selected];
+    if(!stage)return;
     if(stage.home){fade(close);return;}
     if(stage.page){fade(()=>{close();bridge.openPage(stage.page);});return;}
     if(stage.world){if(config.worldEnabled!==false)fade(()=>startWorld());return;}
@@ -54,7 +56,7 @@
     const opening=!panel.open;
     if(opening){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';panel.showModal();epoch++;}
     held.clear();busy=false;veil.classList.remove('on');bridge.pause();
-    if(which==='world')startWorld();else{layout('stages');select(selected);hotspots.querySelector(`[data-stage="${selected}"]`).focus({preventScroll:true});}
+    if(which==='world')startWorld();else{layout('stages');select(selected);focusSelection();}
     if(opening)window.MorjiaScreenTransition?.reveal(panel,which==='stages'?'computer':null);
   }
   const COLS=24,ROWS=19,TILE=16;
@@ -151,7 +153,8 @@
     const direction=keyDirection[event.key]||keyDirection[event.key.toLowerCase()];
     if(direction){event.preventDefault();event.stopPropagation();
       if(mode==='stages'){
-        const [dx,dy]=directions[direction],x=(selected%3+dx+3)%3,y=(Math.floor(selected/3)+dy+3)%3;select(y*3+x);hotspots.querySelector(`[data-stage="${selected}"]`).focus({preventScroll:true});
+        if(!config.stages.length)return;
+        const [dx,dy]=directions[direction],x=(selected%3+dx+3)%3,y=(Math.floor(selected/3)+dy+3)%3;select(y*3+x);focusSelection();
       }else if(mode==='world'){if(!held.has(direction))manualStep(direction);held.add(direction);}return;
     }
     if((event.key==='Enter'||event.key===' ')&&!event.target.closest('#adventure-return,#stage-back')){

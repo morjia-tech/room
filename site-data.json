@@ -135,8 +135,8 @@
     },
     "pages": {
       "console": {
-        "title": "なにを あそぼう？",
-        "body": "モルジアの ゲームが はいっている。"
+        "title": "",
+        "body": ""
       },
       "bookshelf": {
         "title": "どの ほんを よもう？",
@@ -147,19 +147,9 @@
         "body": "この部屋で大切にしたい、小さな遊び心。"
       }
     },
-    "games": [
-      {
-        "id": "32dd3da7-2462-4f25-84ce-bb50eb107943",
-        "title": "スリーセブン",
-        "image": "media/87881f32-37bf-4278-a2a5-2812966d04e1.png",
-        "url": "https://morjia-tech.github.io/top/seven/index.html",
-        "visible": true,
-        "tagline": "某霊界探偵漫画の中に出てきたゲームです",
-        "description": "１～７までの数字を並べて\n合計で７になるとブロックが消えます\n７の数字だけは３つ並べないと消えません"
-      }
-    ],
+    "games": [],
     "articles": [],
     "notes": []
   },
-  "publishedAt": "2026-12-06T08:27:25.731Z"
+  "publishedAt": "2026-12-08T08:17:12.071Z"
 }

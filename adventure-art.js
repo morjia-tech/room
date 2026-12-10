@@ -17,12 +17,13 @@
     c.clearRect(0,0,384,288);rect(c,'#1a4fbc',0,0,384,288);
     for(let y=20;y<288;y+=38){rect(c,'#123985',0,y,384,13);rect(c,'#75a8ed',0,y,384,2);rect(c,'#3a72d2',0,y+3,384,6);rect(c,'#0b285c',0,y+12,384,2);for(let x=8;x<384;x+=45){rect(c,'#aec9f4',x,y+4,2,2);rect(c,'#183d7c',x+1,y+5,2,2);}}
     if(showText){rect(c,'#0c2461',93,0,198,19);text(c,'MORJIA  STAGE SELECT',192,13,'#f4f9ff',11,'center');}
-    stages.forEach((stage,i)=>{
+    // 画面の9枠は登録データと分離し、登録0件でも元の見た目を保つ。
+    Array.from({length:9},(_,i)=>stages[i]||{kind:!stages.length&&i===4?'cat':'empty'}).forEach((stage,i)=>{
       const x=26+i%3*128,y=29+Math.floor(i/3)*83,chosen=i===selected;
       frame(c,x,y,chosen);rect(c,'#102450',x+10,y+9,56,40);
       if(stage.kind==='cat')c.drawImage(portrait(stage,window.MorjiaPortrait.directions[selected]?.id||'front'),x+18,y+8);
       if(chosen){rect(c,'#fff2a4',x+11,y+9,2,8);rect(c,'#fff2a4',x+61,y+35,2,8);if(Math.floor(time/420)%2===0){rect(c,'#fff9c3',x-5,y+24,3,10);rect(c,'#fff9c3',x+78,y+24,3,10);}}
-      if(showText){text(c,stage.name,x+39,y+73,'#071c48',9,'center');text(c,stage.name,x+38,y+72,chosen?'#fff1a6':'#f7fbff',9,'center');}
+      if(showText&&stage.name){text(c,stage.name,x+39,y+73,'#071c48',9,'center');text(c,stage.name,x+38,y+72,chosen?'#fff1a6':'#f7fbff',9,'center');}
     });
     if(showText)text(c,'SELECT YOUR NEXT IDEA',192,284,'#bed7ff',8,'center');
   }
