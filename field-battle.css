@@ -1,0 +1,28 @@
+/* フィールドと同じ画面の中で開く、小さなターン制バトル。 */
+#field-battle{position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:minmax(0,1fr) 13% 21% minmax(44px,14%);gap:1.5%;padding:2%;overflow:hidden;background:#132438;color:#fff2cf;font-size:clamp(14px,calc(var(--room-width,720px)*.032),24px);line-height:1.5;animation:battle-enter 300ms ease-out both}
+#field-battle[hidden]{display:none}
+#field-battle button{color:inherit;font:inherit;line-height:inherit;border-radius:0}
+.battle-scene{position:relative;min-height:0;overflow:hidden;border:2px solid #718f93;background:#bce3e5}
+.battle-scene canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.battle-enemy-name{position:absolute;top:4%;left:0;right:0;text-align:center;font-size:.8em;color:#122f41;text-shadow:1px 1px #ecf2cf;margin:0;pointer-events:none}
+.battle-frame{border:2px solid #dfd9b4;box-shadow:inset 0 0 0 2px #35506a;background:#132438}
+.battle-player{display:flex;align-items:center;gap:3%;padding:1% 3%;min-height:0}
+.battle-player img{height:90%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.battle-player-copy{flex:1;min-width:0}
+.battle-player-line{display:flex;justify-content:space-between;align-items:baseline;gap:4%;font-size:.8em;white-space:nowrap}
+.battle-player-line strong{font-weight:400}
+.battle-player-line small{font:inherit;color:#c1dddc}
+.battle-hp-track{height:clamp(4px,calc(var(--room-width,720px)*.012),9px);margin-top:3%;background:#091622;border:1px solid #6d8b87}
+.battle-hp-track span{display:block;height:100%;background:#9cce83;transition:width 180ms linear}
+.battle-message{position:relative;display:flex;align-items:center;width:100%;min-height:0;padding:2% 4%;text-align:left;white-space:pre-line;cursor:pointer;touch-action:manipulation}
+.battle-message span{display:block;line-height:1.6;overflow:hidden;max-height:3.2em}
+.battle-message i{position:absolute;right:3%;bottom:4%;font:inherit;font-size:.6em;color:#d0cfaa}
+.battle-message i[hidden]{display:none}
+.battle-commands{display:grid;grid-template-columns:1fr 1fr;gap:3%;min-height:0}
+.battle-commands button{position:relative;min-height:0;padding:0 5%;border:2px solid #dfd9b4;background:#203b50;color:#fff2cf;text-align:center}
+.battle-commands button:hover:not(:disabled),.battle-commands button:focus-visible{background:#355567;outline:2px solid #e9dba5;outline-offset:-5px}
+.battle-commands button:disabled{opacity:.4}
+.battle-commands button:first-child{background:#2c5263}
+#field-battle:focus{outline:none}
+@keyframes battle-enter{from{opacity:0;filter:brightness(.35)}to{opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#field-battle{animation:none}.battle-hp-track span{transition:none}}

@@ -2,6 +2,10 @@
 window.MORJIA_FIELD={
   enabled:true,size:320,background:'assets/field-v1/map.png',speed:62,catWidth:30,
   spawn:[210,247],
+  // 距離は地図上のピクセル数。家・旅の扉・橋の近くでは遭遇しません。
+  encounters:{enabled:true,firstDistance:72,minDistance:150,maxDistance:220,safeRadius:30,
+    player:{hp:24,damage:[5,8]},
+    enemy:{name:'モルジアスライム',image:'assets/enemies/morjia-slime-blue-v1.png',hp:14,damage:[2,4]}},
   home:{rect:[189,186,245,226],door:[210,230],trigger:[205,227,215,232]},
   bridge:[108,78,137,87],
   portal:{center:[60,76],width:24,approach:[60,79],url:'https://morjia-tech.github.io/top/',
