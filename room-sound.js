@@ -1,7 +1,7 @@
 /* 足音と、部屋・フィールド・戦闘のBGM。音を許可するまでは音声を取得しない。 */
 (() => {
   'use strict';
-  const key='morjia-room-sound-v1',volume=.65,button=document.querySelector('#sound-toggle');
+  const key='morjia-room-sound-v1',volume=.65,musicMix=.7,button=document.querySelector('#sound-toggle');
   const tracks={room:'assets/audio/picopico-disco-8bit.mp3',field:'assets/audio/asayake-8bit.mp3',battle:'assets/audio/witch-level-up-8bit.mp3'};
   let musicVolume=.22,footstepVolume=1.25,scene=window.MorjiaField?.initializing?'field':'room';
   const Audio=window.AudioContext||window.webkitAudioContext,prompt=document.querySelector('#sound-prompt');
@@ -53,7 +53,7 @@
       const buffer=await bufferFor(url);
       if(token!==musicEpoch||url!==selected()||!enabled||document.hidden||context.state!=='running'||current?.url===url)return;
       stopMusic();const source=context.createBufferSource(),gain=context.createGain(),offset=(positions.get(url)||0)%buffer.duration;
-      source.buffer=buffer;source.loop=true;gain.gain.value=0;gain.gain.linearRampToValueAtTime(musicVolume,context.currentTime+.12);source.connect(gain);gain.connect(master);
+      source.buffer=buffer;source.loop=true;gain.gain.value=0;gain.gain.linearRampToValueAtTime(musicVolume*musicMix,context.currentTime+.12);source.connect(gain);gain.connect(master);
       const playing={source,gain,buffer,url,offset,startedAt:context.currentTime};current=playing;sources.add(playing);source.start(0,offset);
       source.onended=()=>{source.disconnect();gain.disconnect();sources.delete(playing);if(current===playing)current=null;trimCache();updateButton();};
       musicError=false;trimCache();
@@ -114,7 +114,7 @@
     const old=selected();for(const [name,key] of [['room','roomMusicFile'],['field','fieldMusicFile'],['battle','battleMusicFile']])if(settings[key])tracks[name]=settings[key];
     if(!settings.roomMusicFile&&settings.musicFile&&settings.musicFile!=='assets/audio/8bit-game-menu.mp3')tracks.room=settings.musicFile;
     if(old!==selected()){musicEpoch++;loadingUrl='';musicError=false;stopMusic();if(context)void startMusic();}
-    else if(current)current.gain.gain.setTargetAtTime(musicVolume,context.currentTime,.02);updateButton();
+    else if(current)current.gain.gain.setTargetAtTime(musicVolume*musicMix,context.currentTime,.02);updateButton();
   }
   updateButton();window.MorjiaRoomSound={configure,setScene,unlock,play,walk,rest,setEnabled,
     get enabled(){return enabled&&!awaitingChoice&&!!Audio;},get awaitingChoice(){return awaitingChoice;},
