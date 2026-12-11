@@ -1,12 +1,12 @@
 /* 足音とループBGM。操作前は音声の読み込みもAudioContextの作成もしない。 */
 (() => {
   const key='morjia-room-sound-v1',volume=.65,button=document.querySelector('#sound-toggle');
-  const musicFile='assets/audio/8bit-game-menu.mp3',musicVolume=.22,footstepVolume=1.25;
+  let musicFile='assets/audio/8bit-game-menu.mp3',musicVolume=.22,footstepVolume=1.25;
   const Audio=window.AudioContext||window.webkitAudioContext;
   const prompt=document.querySelector('#sound-prompt'),preview=window.parent!==window&&new URLSearchParams(location.search).get('draft')==='1';
   let awaitingChoice=!!prompt&&!preview;
   let enabled=true,context=null,master=null,noise=null,distance=0,step=0,lastFoot=-Infinity;
-  let musicBuffer=null,musicLoading=null,musicSource=null,musicGain=null,musicOffset=0,musicStartedAt=0,musicError=false;
+  let musicBuffer=null,musicLoading=null,musicSource=null,musicGain=null,musicOffset=0,musicStartedAt=0,musicError=false,musicEpoch=0;
   try{enabled=localStorage.getItem(key)!=='off';}catch{}
   if(preview){prompt?.remove();enabled=false;}
   function updateButton(){if(!button)return;const on=enabled&&!awaitingChoice&&!!Audio;button.disabled=!Audio||awaitingChoice;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',Audio?(on?'音をオフにする（BGM・足音）':'音をオンにする（BGM・足音）'):'このブラウザでは音を使えません');button.title=musicError?'BGMを読み込めませんでした。ページを再読み込みしてください。':button.getAttribute('aria-label');button.dataset.sound=on?'on':'off';button.dataset.audioState=awaitingChoice?'waiting':enabled?(context?.state||'waiting'):'off';button.dataset.bgm=awaitingChoice?'waiting':!enabled?'off':musicError?'error':document.hidden?'paused':musicSource?'playing':musicLoading&&!musicBuffer?'loading':'waiting';}
@@ -20,9 +20,10 @@
     if(awaitingChoice||!enabled||document.hidden||!context||context.state!=='running'||musicSource||musicError||!/^https?:$/.test(location.protocol))return;
     try{
       // 操作が重なっても同じ読込を共有し、再生するループは常に1つにする。
-      if(!musicLoading){musicLoading=fetch(new URL(musicFile,document.baseURI)).then(response=>{if(!response.ok)throw Error('BGM unavailable');return response.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(buffer=>{musicBuffer=buffer;return buffer;});updateButton();}
+      const token=musicEpoch;
+      if(!musicLoading){musicLoading=fetch(new URL(musicFile,document.baseURI)).then(response=>{if(!response.ok)throw Error('BGM unavailable');return response.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes)).then(buffer=>{if(token===musicEpoch)musicBuffer=buffer;return buffer;});updateButton();}
       const buffer=musicBuffer||await musicLoading;
-      if(!enabled||document.hidden||context.state!=='running'||musicSource)return;
+      if(token!==musicEpoch||!enabled||document.hidden||context.state!=='running'||musicSource)return;
       const source=context.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(musicGain);source.start(0,musicOffset%buffer.duration);musicSource=source;musicStartedAt=context.currentTime;
       source.onended=()=>{source.disconnect();if(musicSource===source){musicSource=null;updateButton();}};updateButton();
     }catch{musicError=true;updateButton();}
@@ -72,5 +73,9 @@
   document.addEventListener('pointerdown',event=>{if(!fromControl(event))void unlock();},{capture:true,passive:true});
   document.addEventListener('keydown',event=>{if(!event.repeat&&!fromControl(event)&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','Enter',' '].includes(event.key))void unlock();},true);
   document.addEventListener('visibilitychange',()=>{rest();if(document.hidden)pauseMusic();updateGain();updateButton();if(!document.hidden&&enabled&&context)void unlock();});
-  updateButton();window.MorjiaRoomSound={unlock,play,walk,rest,setEnabled,get enabled(){return enabled&&!awaitingChoice&&!!Audio;},get awaitingChoice(){return awaitingChoice;}};
+  function configure(settings){
+    musicVolume=settings.musicVolume;footstepVolume=settings.footstepVolume;if(musicGain)musicGain.gain.value=musicVolume;
+    if(settings.musicFile!==musicFile){pauseMusic();musicEpoch++;musicFile=settings.musicFile;musicBuffer=null;musicLoading=null;musicOffset=0;musicError=false;if(context)void startMusic();}updateButton();
+  }
+  updateButton();window.MorjiaRoomSound={configure,unlock,play,walk,rest,setEnabled,get enabled(){return enabled&&!awaitingChoice&&!!Audio;},get awaitingChoice(){return awaitingChoice;}};
 })();

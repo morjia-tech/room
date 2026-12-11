@@ -5,8 +5,9 @@
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function url(value,image=false){
     if(!value)return '';
+    if(image&&/^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/.test(value))return value;
     if(image&&/^\/?(?:assets|media)\/[a-zA-Z0-9_./-]+$/.test(value)&&!value.includes('..'))return value;
-    try{const parsed=new URL(value);if(['https:','http:'].includes(parsed.protocol)&&!parsed.username&&!parsed.password)return value;}catch{}return '';
+    try{const parsed=new URL(value,document.baseURI);if(['https:','http:'].includes(parsed.protocol)&&!parsed.username&&!parsed.password)return parsed.href;}catch{}return '';
   }
   const paragraph=text=>`<p class="content-text">${escape(text)}</p>`;
   const image=item=>url(item.image,true)?`<img class="game-screenshot" src="${escape(url(item.image,true))}" alt="${escape(item.title)}" loading="lazy">`:'';
@@ -42,11 +43,13 @@
   }
   async function load(){
     const preview=new URLSearchParams(location.search).get('draft')==='1';
+    if(window.MorjiaRoomCloud?.preview){content=complete(await window.MorjiaRoomCloud.load());window.MorjiaRoomCloud.apply(content);return content;}
     try{
       const response=await fetch(window.MORJIA_RUNTIME?.mode==='static'?'site-data.json':preview?'/api/admin/state':'/api/content',{cache:'no-store'});
       if(!response.ok)throw Error('Content unavailable');
       const result=await response.json();content=complete(preview&&window.MORJIA_RUNTIME?.mode!=='static'?result.draft:result.content);
     }catch(error){if(preview)throw error;}
+    if(window.MORJIA_RUNTIME?.mode==='static'&&window.MorjiaRoomCloud){try{content=complete(await window.MorjiaRoomCloud.load());}catch{}if(content.settings)window.MorjiaRoomCloud.apply(content);}
     return content;
   }
   window.MorjiaContent={get data(){return content;},load,render,reading};

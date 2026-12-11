@@ -15,7 +15,7 @@
   }
   let bridge=null,mode='stages',selected=4,busy=false,epoch=0,last=0,previousOverflow='',journey=null;
   const held=new Set(),directions={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]},keyDirection={ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
-  config.stages.forEach((stage,i)=>{
+  function renderStageButtons(){hotspots.replaceChildren();config.stages.forEach((stage,i)=>{
     const button=document.createElement('button');button.className='stage-hotspot';button.type='button';button.dataset.stage=i;button.style.setProperty('--col',i%3);button.style.setProperty('--row',Math.floor(i/3));
     const position=['左上','上中央','右上','左中央','中央','右中央','左下','下中央','右下'][i];
     const label=stage.home?'部屋にもどる':stage.page==='console'?'ゲーム紹介を開く':stage.page==='notes'?'制作ノートを開く':stage.page==='bookshelf'?'本棚を開く':position+'の枠（準備中）';
@@ -23,7 +23,8 @@
     const span=document.createElement('span');span.textContent=showText?stage.title:'';button.append(span);hotspots.append(button);
     button.addEventListener('pointerenter',()=>{if(mode==='stages'&&!busy){select(i);button.focus({preventScroll:true});}});button.addEventListener('focus',()=>{if(mode==='stages')select(i);});
     button.addEventListener('click',()=>{if(!busy){select(i);activate();}});
-  });
+  });}
+  renderStageButtons();
   function caption(title,text){$('#adventure-selection').textContent=showText?title:'';$('#adventure-description').textContent=showText?text:'';}
   function select(i){selected=i;const stage=config.stages[i];caption(stage?.title||'',stage?.description||'');hotspots.querySelectorAll('button').forEach((b,n)=>{b.tabIndex=n===i?0:-1;b.setAttribute('aria-pressed',String(n===i));});}
   function focusSelection(){(hotspots.querySelector(`[data-stage="${selected}"]`)||canvas).focus({preventScroll:true});}
@@ -214,7 +215,7 @@
     }requestAnimationFrame(tick);
   }
   window.MorjiaAdventures={
-    connect(value){bridge=value;const demo=new URLSearchParams(location.search).get('test');if(['stages','world'].includes(demo))setTimeout(()=>open(demo),60);},
+    connect(value){bridge=value;renderStageButtons();const demo=new URLSearchParams(location.search).get('test');if(['stages','world'].includes(demo))setTimeout(()=>open(demo),60);},
     open,close,get active(){return panel.open;},
     get journey(){return journey?{zone:journey.zone,position:tileOf(journey.player),treasures:journey.opened.size,moving:journey.route.length>0}:null;},
     openFor(object){if(object.id==='computer'){open('stages');return true;}if(object.id==='door'&&config.worldEnabled!==false){open('world');return true;}return false;}

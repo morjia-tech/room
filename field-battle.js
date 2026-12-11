@@ -31,10 +31,10 @@
   function finish(result){
     if(!active)return;epoch++;stopTyping();clearTimeout(actionTimer);actionTimer=null;cancelAnimationFrame(frame);active=false;phase='idle';outcome=result;panel.hidden=true;controls(false);wrap.style.aspectRatio=previousAspect;window.dispatchEvent(new Event('resize'));bridge?.finish(result);
   }
-  function victory(){phase='victory';hit=null;controls(false);say('モルジアスライムを\nたおした！',()=>finish('won'));messageButton.focus({preventScroll:true});}
+  function victory(){phase='victory';hit=null;controls(false);say(settings.enemy.name+'を\nたおした！',()=>finish('won'));messageButton.focus({preventScroll:true});}
   function enemyTurn(){
     phase='enemy-attack';controls(false);hit={target:'player',start:performance.now()};
-    later(()=>{const damage=random(settings.enemy.damage);hp=Math.max(0,hp-damage);updateHp();say('スライムの　こうげき！\n'+damage+'の　ダメージ！',()=>{if(hp){commands();return;}phase='rest';say('モルジアは\nひとやすみした。',()=>finish('rested'));});messageButton.focus({preventScroll:true});});
+    later(()=>{const damage=random(settings.enemy.damage);hp=Math.max(0,hp-damage);updateHp();say(settings.enemy.name+'の　こうげき！\n'+damage+'の　ダメージ！',()=>{if(hp){commands();return;}phase='rest';say('モルジアは\nひとやすみした。',()=>finish('rested'));});messageButton.focus({preventScroll:true});});
   }
   function attack(){
     if(!active||phase!=='command')return;phase='player-attack';controls(false);stopTyping();next=null;nextMark.hidden=true;messageText.textContent='モルジアの　こうげき！';hit={target:'enemy',start:performance.now()};
@@ -52,11 +52,18 @@
     if(hit?.target==='player'&&age<220){rect('#fff2cb',2,109,2,43);rect('#fff2cb',380,109,2,43);}
     frame=requestAnimationFrame(draw);
   }
-  const image=new Image();image.onload=()=>{
-    const source=document.createElement('canvas');source.width=image.width;source.height=image.height;const c=source.getContext('2d',{willReadFrequently:true});c.drawImage(image,0,0);const pixels=c.getImageData(0,0,image.width,image.height).data;let x0=image.width,y0=image.height,x1=-1,y1=-1;
-    for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(pixels[(y*image.width+x)*4+3]>100){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-    if(x1<x0){failed=true;return;}sprite=document.createElement('canvas');sprite.width=64;sprite.height=Math.round(64*(y1-y0+1)/(x1-x0+1));const b=sprite.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(image,x0,y0,x1-x0+1,y1-y0+1,0,0,sprite.width,sprite.height);loaded=true;
-  };image.onerror=()=>{failed=true;};image.src=settings.enemy.image;
+  let imageEpoch=0,currentImage='';
+  function configure(url){
+    if(currentImage===url)return;currentImage=url;loaded=false;failed=false;const token=++imageEpoch,image=new Image();
+    if(new URL(url,document.baseURI).origin!==location.origin)image.crossOrigin='anonymous';
+    const fallback=()=>{if(token!==imageEpoch)return;if(url!=='assets/enemies/morjia-slime-blue-v1.png')configure('assets/enemies/morjia-slime-blue-v1.png');else failed=true;};
+    image.onload=()=>{if(token!==imageEpoch)return;try{
+      const source=document.createElement('canvas');source.width=image.width;source.height=image.height;const c=source.getContext('2d',{willReadFrequently:true});c.drawImage(image,0,0);const pixels=c.getImageData(0,0,image.width,image.height).data;let x0=image.width,y0=image.height,x1=-1,y1=-1;
+      for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(pixels[(y*image.width+x)*4+3]>100){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+      if(x1<x0){fallback();return;}sprite=document.createElement('canvas');sprite.width=64;sprite.height=Math.round(64*(y1-y0+1)/(x1-x0+1));const b=sprite.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(image,x0,y0,x1-x0+1,y1-y0+1,0,0,sprite.width,sprite.height);loaded=true;
+    }catch{fallback();}};image.onerror=fallback;image.src=url;
+  }
+  configure(settings.enemy.image);
   fight.addEventListener('click',attack);run.addEventListener('click',escape);for(const button of [fight,run])button.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&active&&phase==='command')button.focus({preventScroll:true});});messageButton.addEventListener('click',advance);$('.battle-scene').addEventListener('click',advance);
   window.addEventListener('keydown',event=>{
     if(!active)return;const key=event.key;if(!['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' ','Escape','w','a','s','d','W','A','S','D'].includes(key))return;
@@ -66,7 +73,7 @@
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','A','D','w','s','W','S'].includes(key)){if(phase==='command')(document.activeElement===fight?run:fight).focus({preventScroll:true});return;}
     if(typing){finishText();return;}if(phase==='command'){if(document.activeElement===run)escape();else attack();}else advance();
   },true);
-  window.MorjiaFieldBattle={connect(value){bridge=value;},start(){
-    if(!bridge||active||!prepared())return false;epoch++;active=true;previousAspect=wrap.style.aspectRatio;wrap.style.aspectRatio='4 / 3';window.dispatchEvent(new Event('resize'));updateFont();phase='command';outcome=null;hit=null;hp=settings.player.hp;enemyHp=settings.enemy.hp;panel.hidden=false;$('.battle-enemy-name').textContent=settings.enemy.name;updateHp();controls(true);stopTyping();next=null;announcement.textContent='モルジアスライムが　あらわれた！';fight.focus({preventScroll:true});draw(performance.now());return true;
+  window.MorjiaFieldBattle={configure,connect(value){bridge=value;},start(){
+    if(!bridge||active||!prepared())return false;epoch++;active=true;previousAspect=wrap.style.aspectRatio;wrap.style.aspectRatio='4 / 3';window.dispatchEvent(new Event('resize'));updateFont();phase='command';outcome=null;hit=null;hp=settings.player.hp;enemyHp=settings.enemy.hp;panel.hidden=false;$('.battle-enemy-name').textContent=settings.enemy.name;updateHp();controls(true);stopTyping();next=null;announcement.textContent=settings.enemy.name+'が　あらわれた！';fight.focus({preventScroll:true});draw(performance.now());return true;
   },get active(){return active;},get ready(){return !!prepared();},get failed(){return failed||!!window.MorjiaBattleBackground?.failed;},get state(){return {active,phase,hp,maxHp:settings.player.hp,enemyHp,enemyMaxHp:settings.enemy.hp,typing:!!typing,outcome};}};
 })();
