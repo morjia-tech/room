@@ -451,11 +451,12 @@
     const viewport=window.visualViewport;
     const availableWidth=Math.max(1,Math.min(960,(viewport?.width??window.innerWidth)-24));
     const availableHeight=Math.max(1,(viewport?.height??window.innerHeight)-16);
+    const displayRatio=window.MorjiaFieldBattle?.active?4/3:WIDTH/HEIGHT;
     app.style.setProperty('--room-width',Math.floor(availableWidth)+'px');
     // 操作ボタンと端末の安全領域を含めて、部屋全体を画面内に収める。
     for(let pass=0;pass<2;pass++){
       const overhead=app.getBoundingClientRect().height-screen.getBoundingClientRect().height;
-      const width=Math.max(1,Math.floor(Math.min(availableWidth,(availableHeight-overhead)*WIDTH/HEIGHT)));
+      const width=Math.max(1,Math.floor(Math.min(availableWidth,(availableHeight-overhead)*displayRatio)));
       app.style.setProperty('--room-width',width+'px');
     }
   }
