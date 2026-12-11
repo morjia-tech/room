@@ -25,3 +25,6 @@
 #field-battle:not([data-phase="command"]) .battle-commands{display:none}
 @keyframes morjia-classic-battle-enter{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#field-battle{animation:none}}
+#field-encounter{position:absolute;inset:0;z-index:7;overflow:hidden;touch-action:none;cursor:wait}
+#field-encounter[hidden]{display:none}
+#field-encounter canvas{display:block;width:100%;height:100%;image-rendering:pixelated}

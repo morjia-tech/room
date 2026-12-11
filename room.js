@@ -485,6 +485,7 @@
       dialogueHidden:()=>dialogue.hidden,drawRoom:draw,
       setView(outside){
         closeDialogue();
+        sound?.setScene(outside?'field':'room');
         if(outside){HEIGHT=window.MORJIA_FIELD.size;canvas.width=WIDTH;canvas.height=HEIGHT;ctx.imageSmoothingEnabled=false;screen.style.aspectRatio='1';canvas.setAttribute('aria-label','モルジアの家の外。草地をタップして移動。家で部屋に戻り、橋の先の青い渦を調べられます。');}
         else{setFloor(1);const point=collision.nearest({x:166,y:244});Object.assign(player,point,{direction:3,moving:false});doorCooldown=performance.now()+800;}
         screen.dataset.view=outside?'field':'room';canvas.focus({preventScroll:true});resize();

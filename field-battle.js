@@ -29,7 +29,7 @@
   function later(action){const token=epoch;clearTimeout(actionTimer);actionTimer=setTimeout(()=>{actionTimer=null;if(active&&token===epoch)action();},motion.matches?0:210);}
   function commands(){phase='command';controls(true);stopTyping();next=null;announcement.textContent='コマンドを選んでください。';fight.focus({preventScroll:true});}
   function finish(result){
-    if(!active)return;epoch++;stopTyping();clearTimeout(actionTimer);actionTimer=null;cancelAnimationFrame(frame);active=false;phase='idle';outcome=result;panel.hidden=true;controls(false);wrap.style.aspectRatio=previousAspect;window.dispatchEvent(new Event('resize'));bridge?.finish(result);
+    if(!active)return;epoch++;stopTyping();clearTimeout(actionTimer);actionTimer=null;cancelAnimationFrame(frame);active=false;phase='idle';outcome=result;panel.hidden=true;controls(false);wrap.style.aspectRatio=previousAspect;window.MorjiaRoomSound?.setScene(window.MorjiaField?.state.view==='field'?'field':'room');window.dispatchEvent(new Event('resize'));bridge?.finish(result);
   }
   function victory(){phase='victory';hit=null;controls(false);say(settings.enemy.name+'を\nたおした！',()=>finish('won'));messageButton.focus({preventScroll:true});}
   function enemyTurn(){
@@ -74,6 +74,6 @@
     if(typing){finishText();return;}if(phase==='command'){if(document.activeElement===run)escape();else attack();}else advance();
   },true);
   window.MorjiaFieldBattle={configure,connect(value){bridge=value;},start(){
-    if(!bridge||active||!prepared())return false;epoch++;active=true;previousAspect=wrap.style.aspectRatio;wrap.style.aspectRatio='4 / 3';window.dispatchEvent(new Event('resize'));updateFont();phase='command';outcome=null;hit=null;hp=settings.player.hp;enemyHp=settings.enemy.hp;panel.hidden=false;$('.battle-enemy-name').textContent=settings.enemy.name;updateHp();controls(true);stopTyping();next=null;announcement.textContent=settings.enemy.name+'が　あらわれた！';fight.focus({preventScroll:true});draw(performance.now());return true;
+    if(!bridge||active||!prepared())return false;epoch++;active=true;window.MorjiaRoomSound?.setScene('battle');previousAspect=wrap.style.aspectRatio;wrap.style.aspectRatio='4 / 3';window.dispatchEvent(new Event('resize'));updateFont();phase='command';outcome=null;hit=null;hp=settings.player.hp;enemyHp=settings.enemy.hp;panel.hidden=false;$('.battle-enemy-name').textContent=settings.enemy.name;updateHp();controls(true);stopTyping();next=null;announcement.textContent=settings.enemy.name+'が　あらわれた！';fight.focus({preventScroll:true});draw(performance.now());return true;
   },get active(){return active;},get ready(){return !!prepared();},get failed(){return failed||!!window.MorjiaBattleBackground?.failed;},get state(){return {active,phase,hp,maxHp:settings.player.hp,enemyHp,enemyMaxHp:settings.enemy.hp,typing:!!typing,outcome};}};
 })();

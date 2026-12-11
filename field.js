@@ -112,9 +112,9 @@
     if(prepared){begin(true,returning);return true;}
     requesting=true;load().then(()=>{requesting=false;begin(true,returning);}).catch(()=>{requesting=false;bridge.say('そとを　よみこめなかった。\nもういちど　ためしてね。');});return true;
   }
-  function close(){if(active&&view==='field'&&!fade&&!travel&&!battle?.active)begin(false);}
+  function close(){if(active&&view==='field'&&!fade&&!travel&&!battle?.active&&!window.MorjiaEncounterTransition?.active)begin(false);}
   function goTo(point,object=null){
-    if(!active||view!=='field'||fade||travel||battle?.active||entering())return false;
+    if(!active||view!=='field'||fade||travel||battle?.active||window.MorjiaEncounterTransition?.active||entering())return false;
     const found=findPath(player,point);if(!found)return false;
     held.clear();bridge.closeDialogue();trail=[];trailLength=0;route=found;pending=object;
     if(!route.length&&object)interact(object);return true;
@@ -137,7 +137,7 @@
     let x=0,y=0;for(const d of trail){x+=d.dx;y+=d.dy;}const horizontal=[1,2].includes(player.direction),useX=horizontal?Math.abs(x)*1.25>=Math.abs(y):Math.abs(x)>Math.abs(y)*1.25;player.direction=useX?(x<0?1:2):(y<0?3:0);
   }
   function update(delta,now){
-    if(battle?.active){player.moving=false;window.MorjiaRoomSound?.rest();return;}
+    if(battle?.active||window.MorjiaEncounterTransition?.active){player.moving=false;window.MorjiaRoomSound?.rest();return;}
     if(travel){
       if(!travel.committed&&now-travel.started>=window.MorjiaPortalTransition.duration){
         travel.committed=true;
@@ -167,7 +167,7 @@
     const radius=encounters.safeRadius,nearHome=Math.hypot(player.x-config.home.door[0],player.y-config.home.door[1])<radius,nearPortal=Math.hypot(player.x-config.portal.approach[0],player.y-config.portal.approach[1])<radius;
     if(nearHome||nearPortal||inside(player.x,player.y,[config.bridge[0]-8,config.bridge[1]-8,config.bridge[2]+8,config.bridge[3]+8]))return;
     encounterDistance+=moved;
-    if(encounterDistance>=nextEncounter){stop();bridge.closeDialogue();if(battle.start())encounterDistance=0;}
+    if(encounterDistance>=nextEncounter){stop();bridge.closeDialogue();const launch=()=>{if(battle.start()){encounterDistance=0;return true;}return false;};if(window.MorjiaEncounterTransition)window.MorjiaEncounterTransition.start(launch);else launch();}
   }
   function draw(context,now){
     if(view==='room')bridge.drawRoom(now);
@@ -185,7 +185,7 @@
     bridge=value;const canvas=value.canvas;
     battle?.connect({finish(){stop();encounterDistance=0;const settings=config.encounters;nextEncounter=settings.minDistance+Math.random()*(settings.maxDistance-settings.minDistance);canvas.focus({preventScroll:true});}});
     canvas.addEventListener('pointerdown',event=>{
-      if(!active)return;event.stopImmediatePropagation();event.preventDefault();if(fade||travel||battle?.active||entering()||event.button>0)return;
+      if(!active)return;event.stopImmediatePropagation();event.preventDefault();if(fade||travel||battle?.active||window.MorjiaEncounterTransition?.active||entering()||event.button>0)return;
       if(!bridge.dialogueHidden()){bridge.advanceDialogue();return;}
       const b=canvas.getBoundingClientRect(),point={x:(event.clientX-b.left)/b.width*size,y:(event.clientY-b.top)/b.height*size};canvas.focus({preventScroll:true});
       if(inside(point.x,point.y,config.home.rect))goTo({x:config.home.door[0],y:config.home.door[1]},'home');
@@ -194,7 +194,7 @@
     },true);
     canvas.addEventListener('pointermove',()=>{if(active)canvas.style.cursor='pointer';});
     window.addEventListener('keydown',event=>{
-      if(!active||battle?.active||entering())return;if(event.target.closest('button,a,input,textarea,select'))return;
+      if(!active||battle?.active||window.MorjiaEncounterTransition?.active||entering())return;if(event.target.closest('button,a,input,textarea,select'))return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(!directions[key]&&!['Enter',' ','Escape'].includes(key))return;
       event.preventDefault();event.stopImmediatePropagation();if(fade)return;
@@ -223,7 +223,7 @@
   });
   window.MorjiaField={enabled:true,connect,load,open,close,update,draw,goTo,
     get active(){return active;},get ready(){return prepared;},get failed(){return failed;},get initializing(){return initialPending;},
-    get state(){return {active,view,position:{x:player.x,y:player.y},moving:player.moving,transitioning:!!fade||!!travel,travelling:!!travel,travelPhase:window.MorjiaPortalTransition.phase,route:route.map(p=>({...p})),battle:!!battle?.active,encounterDistance,nextEncounter};},
+    get state(){return {active,view,position:{x:player.x,y:player.y},moving:player.moving,transitioning:!!fade||!!travel,travelling:!!travel,travelPhase:window.MorjiaPortalTransition.phase,route:route.map(p=>({...p})),battle:!!battle?.active,encounterTransition:!!window.MorjiaEncounterTransition?.active,encounterDistance,nextEncounter};},
     get navigation(){return {canStand,findPath,background};}
   };
 })();
