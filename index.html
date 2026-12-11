@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="console-menu.css">
   <link rel="stylesheet" href="field-battle.css?v=scene-bgm-1">
   <link rel="stylesheet" href="portal-transition.css?v=site-logo-20261207">
+  <link rel="stylesheet" href="room-entry.css?v=title-entry-1">
 </head>
 <body>
   <main class="room-app">
@@ -19,6 +20,12 @@
     <div class="screen-wrap" id="screen-wrap">
       <canvas id="room" width="320" height="256" tabindex="0" aria-label="モルジア猫が歩く部屋。床をクリックで移動、家具をクリックで調べます。矢印キーでも移動できます。"></canvas>
       <div id="loading" role="status" aria-label="読み込み中">…</div>
+      <section id="room-title-screen" aria-labelledby="room-title-heading" aria-hidden="true">
+        <h2 id="room-title-heading" class="visually-hidden">モルジアのへや</h2>
+        <canvas id="room-title-canvas" width="320" height="256" aria-hidden="true"></canvas>
+        <button id="room-title-start" type="button" aria-label="画面を押してはじめる" hidden disabled><span class="visually-hidden">画面のどこでも押してはじめる</span></button>
+        <p id="room-title-announcement" class="visually-hidden" aria-live="polite"></p>
+      </section>
       <section id="room-dialogue" class="message-box" aria-label="部屋のメッセージ" hidden>
         <div class="message-content"><p class="speaker">MORJIA</p><div class="dialogue-body"><img id="reading-image" alt="" hidden><p id="message" aria-hidden="true"></p><p id="message-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></p><div id="reading-choices" hidden></div><span id="message-next" aria-hidden="true" hidden>▼</span></div></div>
         <button id="close-message" type="button" aria-label="会話を閉じる">×</button>
@@ -34,7 +41,7 @@
     </nav>
   </main>
   <dialog id="sound-prompt" aria-labelledby="sound-prompt-title">
-    <h2 id="sound-prompt-title">この部屋では音楽が流れてるよ</h2>
+    <h2 id="sound-prompt-title"><span>この部屋では</span><span>音楽が流れてるよ</span></h2>
     <div class="sound-prompt-actions">
       <button id="sound-start-on" type="button" aria-label="いいよ（音あり）">いいよ</button>
       <button id="sound-start-off" type="button" aria-label="なしで（音なし）" autofocus>なしで</button>
@@ -68,9 +75,9 @@
   <script src="portal-warp.js?v=20261206-patterns"></script>
   <script src="portal-transition.js?v=site-logo-20261207"></script>
   <script src="field.js?v=scene-bgm-1"></script>
-  <script src="room-entry.js?v=initial-scene-20261207"></script>
+  <script src="room-entry.js?v=title-entry-1"></script>
   <script src="room-text.js"></script>
-  <script src="room-sound.js?v=bgm-quieter-1"></script>
+  <script src="room-sound.js?v=title-entry-1"></script>
   <script src="room.js?v=scene-bgm-1"></script>
 </body>
 </html>

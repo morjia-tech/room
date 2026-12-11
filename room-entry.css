@@ -1,0 +1,18 @@
+/* 音の確認と、小さなタイトル画面。部屋のレイアウトは共通のまま使う。 */
+#room-title-screen{position:absolute;inset:0;z-index:6;background:#151313;opacity:1;transition:opacity .36s ease-in;touch-action:manipulation}
+#room-title-screen[hidden]{display:none}
+#room-title-screen.is-leaving{opacity:0;pointer-events:none}
+#room-title-canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}
+#room-title-start{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;padding:0;touch-action:manipulation}
+#room-title-start[hidden]{display:none}
+#room-title-start:focus-visible{outline:none}
+#room-title-start.is-keyboard-focus:focus-visible{outline:2px solid #c6a472;outline-offset:-6px}
+.room-enter-waiting::after,.room-enter-fading::after{background:#151313}
+.room-enter-fading::after{animation-duration:800ms}
+#sound-prompt{width:min(440px,calc(100vw - 48px));padding:20px;border-width:3px}
+#sound-prompt h2{font-size:18px;line-height:1.6;margin:0 0 18px}
+#sound-prompt-title span{display:block}
+#sound-prompt .sound-prompt-actions button{min-height:44px;padding:8px;font-size:14px}
+#sound-prompt::backdrop{background:#100e12c7}
+@media(max-width:440px){#sound-prompt{width:min(300px,calc(100vw - 48px));padding:16px 14px}#sound-prompt h2{font-size:16px;margin-bottom:14px}#sound-prompt .sound-prompt-actions{gap:10px}}
+@media(prefers-reduced-motion:reduce){#room-title-screen{transition:none}.room-enter-fading::after{animation:none}}

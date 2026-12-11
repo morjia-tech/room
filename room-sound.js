@@ -98,7 +98,7 @@
     try{localStorage.setItem(key,enabled?'on':'off');}catch{}updateButton();updateGain();if(enabled)void unlock();
   }
   function enterWithSound(value){
-    if(!awaitingChoice)return;awaitingChoice=false;document.dispatchEvent(new Event('morjia-enter'));if(prompt.open)prompt.close();setEnabled(value);document.querySelector('#room')?.focus({preventScroll:true});
+    if(!awaitingChoice)return;awaitingChoice=false;document.dispatchEvent(new Event('morjia-enter'));if(prompt.open)prompt.close();setEnabled(value);if(!window.MorjiaRoomEntry?.focusTitle?.())document.querySelector('#room')?.focus({preventScroll:true});
   }
   if(awaitingChoice){
     const yes=prompt.querySelector('#sound-start-on');yes.disabled=!Audio;yes.addEventListener('click',()=>enterWithSound(true));prompt.querySelector('#sound-start-off').addEventListener('click',()=>enterWithSound(false));
