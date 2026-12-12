@@ -3,6 +3,36 @@
   'use strict';
   const screen=document.querySelector('#screen-wrap'),room=document.querySelector('#room'),title=document.querySelector('#room-title-screen'),canvas=document.querySelector('#room-title-canvas'),start=document.querySelector('#room-title-start'),announcement=document.querySelector('#room-title-announcement');
   const c=canvas.getContext('2d'),art=document.createElement('canvas');art.width=320;art.height=256;const brush=art.getContext('2d');
+  // 本サイトの顔ロゴの線だけ。キャラクターの顔の輪郭・肌の面は描かない。
+  const logoRows=[
+    '.......#...........#....................',
+    '......####.........##.........####......',
+    '......#####........##.......###.##......',
+    '......#...##................##..##......',
+    '.....##..........................#......',
+    '.....##..........................#......',
+    '...............##..##..#................',
+    '................#..##.##................',
+    '................#..##.##................',
+    '........................................',
+    '.......##########################.......',
+    '.......##########################.......',
+    '............####.......####.............',
+    '..##........####.......####.........##..',
+    '###..........###........###.........####',
+    '........................................',
+    '........................................',
+    '..................####..................',
+    '..##............########...........###..',
+    '.##...........###..##..##............##.',
+    '.............##....##...##..............',
+    '..........####....###....#####..........',
+    '.........#####....####...##.##..........',
+    '............###.###..##..###............',
+    '...........##.###.....####.#............'
+  ];
+  const logoMark=document.createElement('canvas');logoMark.width=logoMark.height=40;const logoBrush=logoMark.getContext('2d');logoBrush.fillStyle='#f4ead4';
+  logoRows.forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]==='#')logoBrush.fillRect(x,y+7,1,1);});
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),preview=parent!==window&&new URLSearchParams(location.search).get('draft')==='1';
   const intro={word:2400,stamp:2580,settled:3000,fade:3820,total:4420},contentScale=.84;
   let phase=preview?'complete':'consent',ready=false,fontsReady=!document.fonts,prepared=false,frame=0,last=0,time=0,introTime=0,coverTimer=0,holdTimer=0,fadeTimer=0,holdReady=false,lastLoading='',keyboardFocus=true;
@@ -38,10 +68,10 @@
     brush.translate(0,shake);
     const wordY=Math.round(-32+206*smooth(elapsed/intro.word));
     text('MORJIA',30,wordY,'#ffe9bd',true);
-    if(elapsed>=intro.stamp&&window.MorjiaPortrait){
+    if(elapsed>=intro.stamp){
       const p=clamp((elapsed-intro.stamp)/(intro.settled-intro.stamp));
       const scale=p<.62?1.5-.55*(1-(1-p/.62)**3):.95+.05*smooth((p-.62)/.38),size=Math.round(80*scale);
-      brush.globalAlpha=opacity*clamp(p*6);brush.drawImage(window.MorjiaPortrait.canvas('front'),Math.round(160-size/2),Math.round(103-size/2),size,size);
+      brush.globalAlpha=opacity*clamp(p*6);brush.drawImage(logoMark,Math.round(160-size/2),Math.round(103-size/2),size,size);
     }
     brush.restore();
   }
