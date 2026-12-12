@@ -53,6 +53,7 @@
     fade(()=>{layout('detail');caption(stage.title,stage.description);canvas.focus({preventScroll:true});});
   }
   function open(which='stages'){
+    if(which==='stages'&&window.MORJIA_RUNTIME?.features?.computerMenu===false)return false;
     if(!bridge||(which==='world'&&config.worldEnabled===false))return false;
     const opening=!panel.open;
     if(opening){previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';panel.showModal();epoch++;}
@@ -218,7 +219,7 @@
     connect(value){bridge=value;renderStageButtons();const demo=new URLSearchParams(location.search).get('test');if(['stages','world'].includes(demo))setTimeout(()=>open(demo),60);},
     open,close,get active(){return panel.open;},
     get journey(){return journey?{zone:journey.zone,position:tileOf(journey.player),treasures:journey.opened.size,moving:journey.route.length>0}:null;},
-    openFor(object){if(object.id==='computer'){open('stages');return true;}if(object.id==='door'&&config.worldEnabled!==false){open('world');return true;}return false;}
+    openFor(object){if(object.id==='computer'){return open('stages')!==false;}if(object.id==='door'&&config.worldEnabled!==false){open('world');return true;}return false;}
   };
   requestAnimationFrame(tick);
 })();

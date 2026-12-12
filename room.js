@@ -276,6 +276,8 @@
   function inspect(object){
     idleMotions?.reset();
     player.direction=object.face;
+    const features=window.MORJIA_RUNTIME?.features;
+    if((object.id==='computer'&&features?.computerMenu===false)||(object.id==='console'&&features?.consoleMenu===false)){closeDialogue();canvas.focus({preventScroll:true});return;}
     if(object.npc){window.MorjiaRoomNpcs.face(object.id,[3,2,1,0][object.face]);say(window.MorjiaContent.data.objects[object.key].message,object.name);canvas.focus({preventScroll:true});return;}
     if(object.id==='door'&&window.MorjiaField?.open())return;
     if(object.id==='computer'){say(window.MorjiaContent.data.objects.computer.message,object.name,false,()=>window.MorjiaAdventures?.openFor(object));canvas.focus({preventScroll:true});return;}
@@ -294,6 +296,7 @@
 
   let currentPage=null;
   function openPanel(page){
+    if((page==='console'||page.startsWith('game:'))&&window.MORJIA_RUNTIME?.features?.consoleMenu===false)return;
     window.MorjiaConsoleMenu?.dispose();panel.classList.toggle('console-menu',page==='console');
     if(['bookshelf','notes'].includes(page)){if(panel.open)panel.close();currentPage=null;const key=page==='bookshelf'?'bookshelf':'bookshelf2';say(window.MorjiaContent.data.objects[key].message,window.MorjiaContent.data.objects[key].name);return;}
     if(page.startsWith('article:')||page.startsWith('note:')){if(panel.open)panel.close();currentPage=null;openReading(page);return;}
