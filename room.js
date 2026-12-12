@@ -277,7 +277,10 @@
     idleMotions?.reset();
     player.direction=object.face;
     const features=window.MORJIA_RUNTIME?.features;
-    if((object.id==='computer'&&features?.computerMenu===false)||(object.id==='console'&&features?.consoleMenu===false)){closeDialogue();canvas.focus({preventScroll:true});return;}
+    if((object.id==='computer'&&features?.computerMenu===false)||(object.id==='console'&&features?.consoleMenu===false)){
+      const opening=object.id==='computer'?(window.MorjiaContent.data.objects.computer.message||'モルジアは　パソコンの\nスイッチ　をいれた！'):'モルジアは　ゲームきの\nスイッチ　をいれた！';
+      say(opening+'\n\n何もない…',object.name);canvas.focus({preventScroll:true});return;
+    }
     if(object.npc){window.MorjiaRoomNpcs.face(object.id,[3,2,1,0][object.face]);say(window.MorjiaContent.data.objects[object.key].message,object.name);canvas.focus({preventScroll:true});return;}
     if(object.id==='door'&&window.MorjiaField?.open())return;
     if(object.id==='computer'){say(window.MorjiaContent.data.objects.computer.message,object.name,false,()=>window.MorjiaAdventures?.openFor(object));canvas.focus({preventScroll:true});return;}
